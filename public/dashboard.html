@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yatra Stays – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F8FA;--surface:#fff;--ink:#14213D;--muted:#5B6B82;--accent:#F2A900;--teal:#2A7F7A;--line:#D9E1E8;--err:#B3261E}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0F1A2E;--surface:#17243D;--ink:#EEF2F7;--muted:#9AA8BC;--accent:#F2B92E;--teal:#4DB3AC;--line:#2A3A57;--err:#F2B8B5}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0}h2{margin:30px 0 10px;font-size:1.3rem}h3{font-size:1.1rem}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;flex-wrap:wrap}
+.logo{font:700 1.3rem "Bricolage Grotesque",sans-serif}.logo span{color:var(--teal)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.85rem;color:var(--muted)}.pill.on{color:var(--teal);border-color:var(--teal)}
+button{font:inherit;cursor:pointer}.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:999px}.ghost.danger{color:var(--err)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat,.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.stat{margin:0}.stat small{color:var(--muted);display:block}.stat b{font:700 1.5rem "Bricolage Grotesque",sans-serif}
+small,.muted{color:var(--muted)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:600;font-size:.8rem}
+.bar{height:8px;background:var(--line);border-radius:6px;width:90px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.hhead{display:grid;grid-template-columns:150px 1fr;gap:14px}.ph{width:100%;height:110px;border-radius:10px;background:var(--line);display:grid;place-items:center;overflow:hidden;font-size:2rem}.ph img{width:100%;height:100%;object-fit:cover}
+.up{display:inline-block;margin-top:6px;font-size:.82rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:start}.fields .wide{grid-column:1/-1}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px;width:100%}input[type=checkbox]{width:auto}
+td input{min-width:70px}.rph{width:64px}.rph .ph{height:44px;font-size:1rem;border-radius:6px}
+.primary{background:var(--accent);color:#14213D;border:0;border-radius:10px;padding:8px 16px;font-weight:600}
+.left{font-weight:700;color:var(--teal)}.left.zero{color:var(--err)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item.fresh{animation:flash 2.5s}
+@keyframes flash{from{background:rgba(242,169,0,.35)}to{background:transparent}}.cancelled{opacity:.55;text-decoration:line-through}
+.msg{color:var(--teal);font-weight:600}.msg.bad{color:var(--err)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;transition:.3s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+@media (max-width:640px){.hhead{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap">
+<header><div class="logo">Yatra<span>Stays</span> <small>Dashboard</small></div>
+<div><span class="pill" id="live">○ Connecting…</span> <span id="who"></span> <button class="ghost" id="csv">Export CSV</button> <button class="ghost" id="logout">Log out</button></div></header>
+<div class="stats" id="stats"></div>
+<p class="msg" id="msg" role="status"></p>
+<h2>My hotels, rooms and rates</h2><div id="hotels"></div>
+<h2>Live bookings</h2><div class="box" id="feed"></div>
+<h2>Coupon codes</h2>
+<form class="box" id="couponForm"><div class="fields">
+<input id="cCode" placeholder="Code, e.g. DIWALI20" required maxlength="20"><input id="cPct" type="number" min="1" max="90" placeholder="Discount %" required>
+<input id="cMax" type="number" min="0" placeholder="Max discount ₹ (optional)"><input id="cMin" type="number" min="0" placeholder="Min booking ₹ (optional)">
+<input id="cUses" type="number" min="0" placeholder="Max uses (optional)"><label class="muted">Expires <input id="cExp" type="date"></label>
+<select id="cHotel"></select><button class="primary">Create coupon</button></div></form>
+<div class="box scroll" id="coupons"></div>
+<h2>Add a new hotel</h2>
+<form class="box" id="addForm"><div class="fields">
+<input id="hName" placeholder="Hotel name" required><input id="hCity" placeholder="City" required><input id="hTags" placeholder="Facilities, e.g. Wi-Fi, Pool, Breakfast">
+<textarea class="wide" id="hDesc" placeholder="Short description" rows="2"></textarea>
+<input id="rName" placeholder="First room type (e.g. Standard)" required><input id="rPrice" type="number" min="1" placeholder="Price per night ₹" required><input id="rCount" type="number" min="1" placeholder="Number of rooms" required>
+<input class="adm" id="oName" placeholder="Manager name"><input class="adm" id="oEmail" type="email" placeholder="Manager email (login)"><input class="adm" id="oPass" placeholder="Manager password (8+)" minlength="8">
+</div><p><button class="primary">Add hotel</button> <small>After adding, upload photos from the hotel's card above.</small></p></form>
+</div><div id="toast" role="status"></div>
+<script src="dashboard.js"></script></body></html>
