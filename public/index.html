@@ -1,1 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<title>Yatra Stays – Book hotels for your trip</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root{--bg:#F5F8FA;--surface:#fff;--ink:#14213D;--muted:#5B6B82;--accent:#F2A900;--teal:#2A7F7A;--line:#D9E1E8;--err:#B3261E}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0F1A2E;--surface:#17243D;--ink:#EEF2F7;--muted:#9AA8BC;--accent:#F2B92E;--teal:#4DB3AC;--line:#2A3A57;--err:#F2B8B5}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.15}h3{font-size:1.1rem}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.top .in{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font:700 1.25rem "Bricolage Grotesque",sans-serif}.logo span{color:var(--teal)}
+button,.btn{font:inherit;cursor:pointer;min-height:44px}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.primary{background:var(--accent);color:#14213D;border:0;border-radius:12px;padding:10px 18px;font-weight:600}.primary:disabled{opacity:.5}
+.wide{width:100%}
+h1{font-size:clamp(1.9rem,8vw,3.2rem);margin:22px 0 14px}
+.search{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surface);padding:12px;border-radius:16px;border:1px solid var(--line)}
+.search .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;min-height:44px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.list{display:grid;gap:14px;margin:18px 0 40px}
+.hotel{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cover{height:170px;background:var(--line) center/cover;display:grid;place-items:center;font-size:3rem;position:relative}.cover.big{height:210px;border-radius:12px;margin-bottom:12px}
+.sold{position:absolute;top:10px;left:10px;background:var(--err);color:#fff;font-size:.8rem;padding:2px 10px;border-radius:999px}
+.hotel .body{padding:12px 14px 14px;display:grid;gap:6px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rate{background:var(--teal);color:#fff;border-radius:8px;padding:1px 8px;font-size:.85rem;white-space:nowrap}
+.meta,small{color:var(--muted);font-size:.88rem;margin:0}.tag{display:inline-block;font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:0 4px 4px 0}
+dialog.sheet{border:0;padding:0;background:var(--surface);color:var(--ink);width:100%;max-width:520px;max-height:92dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto}
+@media (min-width:600px){dialog.sheet{margin:auto;border-radius:20px}}
+dialog::backdrop{background:rgba(10,20,40,.6)}
+.sheet .in{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .x{position:sticky;top:0;float:right;margin:8px 8px 0 0;z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:999px;width:40px;height:40px;color:var(--ink)}
+.info{display:grid;gap:8px;background:var(--bg);border-radius:12px;padding:12px;margin:10px 0}.btns{display:flex;gap:8px;flex-wrap:wrap}
+.room{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.room img,.room .ph{width:64px;height:48px;border-radius:8px;object-fit:cover;background:var(--line);display:grid;place-items:center}.room .r{text-align:right}
+.policy{white-space:pre-line;font-size:.92rem;background:var(--bg);border-radius:12px;padding:12px}
+.sum{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.step{display:flex;align-items:center;gap:14px}.step button{width:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-size:1.3rem}.step b{font-size:1.3rem;min-width:24px;text-align:center}
+.note{background:rgba(242,169,0,.15);border-radius:10px;padding:8px 12px;font-size:.9rem;margin:8px 0}
+.err{color:var(--err);min-height:1.2em;margin:8px 0 0}.ok{color:var(--teal);font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}.tabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:12px}.tabs .on{background:var(--ink);color:var(--bg)}
+form.stack{display:grid;gap:10px}.inline{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.trip{border-bottom:1px solid var(--line);padding:12px 0;display:grid;gap:6px}.trip.cancelled{opacity:.55}
+.stars button{background:none;border:0;font-size:1.6rem;color:var(--accent);min-height:40px}
+.sm{min-height:34px;padding:4px 10px;font-size:.82rem;margin-top:4px}
+.live{color:var(--teal);font-size:.8rem;font-weight:600;animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.45}}
+.calbox{padding-top:6px}.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:6px}
+.day{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:48px;padding:2px;display:grid;place-items:center;font:inherit}
+.day b{font-size:1rem}.day.low{background:rgba(242,169,0,.28)}.day.zero{opacity:.5;background:rgba(179,38,30,.18)}
+</style></head>
+<body>
+<header class="top"><div class="in"><div class="logo">Yatra<span>Stays</span></div>
+<div><button class="ghost" id="tripsBtn" hidden>My trips</button> <button class="ghost" id="authBtn">Log in</button></div></div></header>
+<main class="wrap">
+<h1>Find a bed for every stop on your trip</h1>
+<form class="search" id="search">
+<label class="full">City<select id="city"><option value="">All cities</option></select></label>
+<label>Check-in<input type="date" id="in" required></label><label>Check-out<input type="date" id="out" required></label>
+<button class="primary full">Search hotels</button></form>
+<p class="err" id="listErr"></p><div class="list" id="list"></div></main>
 
+<dialog class="sheet" id="hotelDlg"><button class="x" aria-label="Close" onclick="hotelDlg.close()">✕</button><div class="in" id="hotelBody"></div></dialog>
+<dialog class="sheet" id="bookDlg"><button class="x" aria-label="Close" onclick="bookDlg.close()">✕</button><div class="in" id="bookBody"></div></dialog>
+<dialog class="sheet" id="authDlg"><button class="x" aria-label="Close" onclick="authDlg.close()">✕</button><div class="in">
+<div class="tabs"><button id="tLogin" class="on" type="button">Log in</button><button id="tReg" type="button">Create account</button></div>
+<form class="stack" id="loginForm"><label>Email<input id="lEmail" type="email" autocomplete="email" required></label>
+<label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button class="primary wide">Log in</button></form>
+<form class="stack" id="regForm" hidden><label>Your name<input id="rName" autocomplete="name" required maxlength="80"></label>
+<label>Email<input id="rEmail" type="email" autocomplete="email" required></label>
+<div id="regOtp"></div>
+<label>Create password (8+ characters)<input id="rPass" type="password" minlength="8" autocomplete="new-password" required></label><button class="primary wide">Create account</button></form>
+<p class="err" id="authErr"></p></div></dialog>
+<dialog class="sheet" id="phoneDlg"><button class="x" aria-label="Close" onclick="phoneDlg.close()">✕</button><div class="in"><h3>Verify your mobile number</h3>
+<p class="meta">We send a 6-digit OTP by SMS. This is needed once, to confirm bookings.</p><form class="stack" id="phoneForm"><div id="phoneOtp"></div><button class="primary wide">Verify</button></form><p class="err" id="phoneErr"></p></div></dialog>
+<dialog class="sheet" id="tripsDlg"><button class="x" aria-label="Close" onclick="tripsDlg.close()">✕</button><div class="in"><h2>My trips</h2><div id="tripsBody"></div></div></dialog>
+<script src="app.js"></script></body></html>
